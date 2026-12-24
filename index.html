@@ -457,6 +457,36 @@
       color: var(--bg);
     }
 
+    .tpl-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tpl-row::-webkit-scrollbar { display: none; }
+
+    .t-chip {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .t-chip.active {
+      border-color: var(--gold);
+      background: rgba(243, 210, 122, 0.22);
+      color: var(--ivory);
+      font-weight: 700;
+    }
+
     .music-row {
       display: flex;
       align-items: center;
@@ -572,6 +602,14 @@
       <span class="sel-hint">1 və ya bir neçə məhsul seçin (maks. 8)</span>
     </div>
 
+    <div id="tplRow" class="tpl-row">
+      <button class="t-chip active" data-tpl="glass-flow" type="button">🍏 Liquid Glass</button>
+      <button class="t-chip" data-tpl="bento-pro" type="button">🍱 Apple Bento</button>
+      <button class="t-chip" data-tpl="cinema-deck" type="button">🃏 Axıcı Kartlar</button>
+      <button class="t-chip" data-tpl="titanium-light" type="button">🤍 Ceramic Light</button>
+      <button class="t-chip" data-tpl="obsidian-gold" type="button">👑 Classic Gold</button>
+    </div>
+
     <div class="fmt-row">
       <button class="fmt-btn active" data-fmt="reel" type="button">🎬 Reel 9:16</button>
       <button class="fmt-btn" data-fmt="poster" type="button">🖼 Poster 4:5</button>
@@ -632,6 +670,7 @@
         query: "",
         selected: [],
         paketIds: [],
+        sablon: "glass-flow",
         format: "reel",
         musiqi: "auto",
         promo: "",
@@ -905,6 +944,7 @@
         const payload = {
           oyun_ids: state.selected,
           paket_ids: state.selected.length === 1 ? state.paketIds : [],
+          sablon: state.sablon,
           format: state.format,
           musiqi: state.musiqi,
           promo_qeyd: (elPromo.value || "").trim().slice(0, 55),
@@ -956,6 +996,14 @@
 
       elPkgHead.addEventListener("click", () => {
         elPkgDrawer.classList.toggle("open");
+      });
+
+      document.querySelectorAll(".t-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.sablon = btn.dataset.tpl;
+          document.querySelectorAll(".t-chip").forEach((b) => b.classList.toggle("active", b === btn));
+          haptic("select");
+        });
       });
 
       document.querySelectorAll(".fmt-btn").forEach((btn) => {
