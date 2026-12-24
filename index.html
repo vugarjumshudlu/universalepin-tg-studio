@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Universal Shop — Reklam Studio</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Onest:wght@400;500;600;700&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0a0d;
+      --card: #141007;
+      --card-hi: #1e170a;
+      --gold: #f3d27a;
+      --gold-light: #f6dc8c;
+      --gold-mid: #e2b65a;
+      --ivory: #fff4d6;
+      --text: #f6f1e6;
+      --muted: #a99e86;
+      --border: rgba(243, 210, 122, 0.22);
+      --border-hi: rgba(243, 210, 122, 0.85);
+      --danger: #ff7a70;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Onest", -apple-system, BlinkMacSystemFont, sans-serif;
+      overscroll-behavior: none;
+    }
+
+    body {
+      min-height: 100vh;
+      padding-bottom: 248px;
+      background-image: radial-gradient(circle at 50% 0%, rgba(243, 210, 122, 0.14) 0%, rgba(11, 10, 13, 0) 48%);
+    }
+
+    /* Sticky Top Chrome */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 10, 13, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px 10px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-diamond {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-family: "Cinzel", serif;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.12em;
+      background: linear-gradient(180deg, var(--ivory), var(--gold), var(--gold-mid));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .meta-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-count {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(243, 210, 122, 0.14);
+      border: 1px solid rgba(243, 210, 122, 0.45);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .btn-clear {
+      border: 1px solid rgba(255, 122, 112, 0.45);
+      background: rgba(255, 122, 112, 0.12);
+      color: var(--danger);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
+    .btn-clear.show { display: inline-flex; align-items: center; }
+
+    /* Search */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 36px 10px 36px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(20, 16, 7, 0.9);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(243, 210, 122, 0.18);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .search-x {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 12px;
+      cursor: pointer;
+      display: none;
+    }
+    .search-x.show { display: block; }
+
+    /* Category Pills */
+    .cats {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .cats::-webkit-scrollbar { display: none; }
+
+    .cat-btn {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: rgba(20, 16, 7, 0.85);
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cat-btn.active {
+      background: linear-gradient(180deg, var(--gold-light), var(--gold-mid));
+      border-color: var(--gold);
+      color: var(--bg);
+      font-weight: 700;
+    }
+
+    /* Info Strip */
+    .status-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px 4px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Product Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 10px;
+      padding: 8px 14px 18px;
+      width: 100%;
+    }
+
+    .card {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:active { transform: scale(0.97); }
+
+    .card.selected {
+      border-color: var(--gold);
+      background: var(--card-hi);
+      box-shadow: 0 0 0 1px rgba(243, 210, 122, 0.45), 0 8px 24px rgba(243, 210, 122, 0.18);
+    }
+
+    .thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #17131e;
+      overflow: hidden;
+    }
+
+    .thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb-fade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 42%, rgba(20, 16, 7, 0.92) 100%);
+      pointer-events: none;
+    }
+
+    .sel-num {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Unbounded", sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(11, 10, 13, 0.72);
+      border: 1.5px solid rgba(255, 244, 214, 0.35);
+      color: transparent;
+      transition: all 0.15s ease;
+    }
+
+    .card.selected .sel-num {
+      background: var(--gold);
+      border-color: var(--ivory);
+      color: var(--bg);
+      box-shadow: 0 2px 10px rgba(243, 210, 122, 0.55);
+    }
+
+    .price-pill {
+      position: absolute;
+      left: 7px;
+      bottom: 6px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(11, 10, 13, 0.84);
+      border: 1px solid rgba(243, 210, 122, 0.5);
+      font-family: "Unbounded", sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .card-body {
+      padding: 8px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .card-title {
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 1.25;
+      color: #fff;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Empty / Loading */
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* Single-Product Package Picker */
+    .pkg-drawer {
+      margin: 0 14px 14px;
+      border-radius: 16px;
+      background: rgba(20, 16, 7, 0.94);
+      border: 1px solid rgba(243, 210, 122, 0.4);
+      overflow: hidden;
+      display: none;
+    }
+    .pkg-drawer.show { display: block; }
+
+    .pkg-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ivory);
+    }
+
+    .pkg-list {
+      display: none;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding: 0 12px 12px;
+    }
+    .pkg-drawer.open .pkg-list { display: flex; }
+
+    .pkg-chip {
+      border: 1px solid var(--border);
+      background: rgba(255, 244, 214, 0.05);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pkg-chip span { color: var(--gold); margin-left: 4px; }
+    .pkg-chip.active {
+      background: rgba(243, 210, 122, 0.2);
+      border-color: var(--gold);
+      color: #fff;
+    }
+
+    /* Sticky Bottom Studio Dock */
+    .dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-width: 100vw;
+      z-index: 40;
+      background: rgba(14, 12, 16, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid rgba(243, 210, 122, 0.35);
+      padding: 10px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.65);
+    }
+    .dock > * { min-width: 0; max-width: 100%; }
+
+    .sel-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      min-height: 24px;
+    }
+    .sel-strip::-webkit-scrollbar { display: none; }
+
+    .sel-hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .sel-tag {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(243, 210, 122, 0.16);
+      border: 1px solid rgba(243, 210, 122, 0.5);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ivory);
+      cursor: pointer;
+    }
+
+    .fmt-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .fmt-btn {
+      border: 1px solid var(--border);
+      background: rgba(20, 16, 7, 0.88);
+      color: var(--text);
+      padding: 9px 4px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .fmt-btn.active {
+      background: linear-gradient(180deg, var(--gold-light), var(--gold-mid));
+      border-color: var(--gold);
+      color: var(--bg);
+    }
+
+    .music-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .music-row::-webkit-scrollbar { display: none; }
+    .music-row.hidden { display: none; }
+
+    .m-chip {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: rgba(255, 244, 214, 0.05);
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .m-chip.active {
+      border-color: var(--gold);
+      background: rgba(243, 210, 122, 0.2);
+      color: var(--gold);
+    }
+
+    .promo-input {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(20, 16, 7, 0.9);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .promo-input:focus { border-color: var(--gold); }
+
+    .fallback-go {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(180deg, var(--gold-light), var(--gold-mid));
+      color: var(--bg);
+      font-family: "Unbounded", sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+    }
+    .fallback-go:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <div class="brand">
+        <svg class="brand-diamond" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L22 12L12 22L2 12L12 2Z" stroke="#F3D27A" stroke-width="1.8" fill="rgba(243,210,122,0.18)" />
+          <path d="M12 6.5L17.5 12L12 17.5L6.5 12L12 6.5Z" fill="#F3D27A" />
+        </svg>
+        <span class="brand-name">UNIVERSAL STUDIO</span>
+      </div>
+      <div class="meta-right">
+        <span id="selBadge" class="badge-count">0 / 8</span>
+        <button id="clearBtn" class="btn-clear" type="button">Təmizlə</button>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input id="searchInput" class="search-input" type="search" placeholder="Axtar: PUBG, Nitro, Stars, Steam, Valorant..." autocomplete="off" />
+      <button id="searchClear" class="search-x" type="button">✕</button>
+    </div>
+
+    <div id="catBar" class="cats">
+      <button class="cat-btn active" data-cat="top" type="button">🔥 Top</button>
+      <button class="cat-btn" data-cat="mobile" type="button">🎮 Mobil</button>
+      <button class="cat-btn" data-cat="game" type="button">🕹 Oyun</button>
+      <button class="cat-btn" data-cat="card" type="button">🎁 Kart</button>
+      <button class="cat-btn" data-cat="app" type="button">⭐ Tətbiq</button>
+      <button class="cat-btn" data-cat="selected" type="button">✅ Seçilən (<span id="selTabNum">0</span>)</button>
+    </div>
+  </header>
+
+  <div class="status-strip">
+    <span id="countText">Yüklənir...</span>
+    <span id="syncText">universalepin.com</span>
+  </div>
+
+  <!-- Single-product custom package picker -->
+  <section id="pkgDrawer" class="pkg-drawer">
+    <div id="pkgHead" class="pkg-head">
+      <span id="pkgHeadText">📋 Paketləri fərdiləşdir (Avto: ən populyar)</span>
+      <span id="pkgArrow">▾</span>
+    </div>
+    <div id="pkgList" class="pkg-list"></div>
+  </section>
+
+  <main id="grid" class="grid">
+    <div class="empty">Kataloq yüklənir...</div>
+  </main>
+
+  <section class="dock">
+    <div id="selStrip" class="sel-strip">
+      <span class="sel-hint">1 və ya bir neçə məhsul seçin (maks. 8)</span>
+    </div>
+
+    <div class="fmt-row">
+      <button class="fmt-btn active" data-fmt="reel" type="button">🎬 Reel 9:16</button>
+      <button class="fmt-btn" data-fmt="poster" type="button">🖼 Poster 4:5</button>
+      <button class="fmt-btn" data-fmt="carousel" type="button">📚 Carousel</button>
+    </div>
+
+    <div id="musicRow" class="music-row">
+      <button class="m-chip active" data-m="auto" type="button">✨ Avto Səs</button>
+      <button class="m-chip" data-m="cyber" type="button">⚡ Cyber</button>
+      <button class="m-chip" data-m="gaming" type="button">🎮 Gaming</button>
+      <button class="m-chip" data-m="luxury" type="button">👑 Luxury</button>
+      <button class="m-chip" data-m="hype" type="button">🔥 Hype</button>
+      <button class="m-chip" data-m="yox" type="button">🔇 Səssiz</button>
+    </div>
+
+    <input id="promoInput" class="promo-input" type="text" maxlength="55" placeholder="Opsional kampaniya qeydi (məs: Həftəsonu Endirimi)" />
+
+    <button id="fallbackGo" class="fallback-go" type="button" disabled>MƏHSUL SEÇİN</button>
+  </section>
+
+  <script>
+    (function () {
+      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      const isTg = Boolean(tg && tg.initData !== undefined && tg.platform && tg.platform !== "unknown");
+
+      if (tg) {
+        tg.ready();
+        tg.expand();
+        try {
+          tg.setHeaderColor("#0B0A0D");
+          tg.setBackgroundColor("#0B0A0D");
+        } catch (_) {}
+      }
+
+      const MAX_SEL = 8;
+      const MAX_PKG = 6;
+      const SITE_ORIGIN = "https://www.universalepin.com";
+      const NAMEFIX = {
+        GIFTCARDDISCORD: "Discord Nitro",
+        GIFTCARDROBUX: "Roblox Robux",
+        STATEOFSURVIVAL: "State of Survival",
+        LIFEAFTER: "LifeAfter",
+        ACERACER: "Ace Racer",
+        SUPERSUS: "Super Sus",
+        FARLIGHT84: "Farlight 84",
+      };
+      const TOP_IDS = [
+        "pubg", "gw_mobilelegend", "gw_ffcis", "gw_giftcarddiscord", "eb_g39",
+        "lg_bs", "lg_coc", "eb_g12", "gw_giftcardrobux", "gw_giftcardroblox",
+        "gw_giftcardsteam", "gw_giftcardpsn", "gw_giftcardxbox", "gw_giftcarditunes", "gw_giftcardnintendo",
+        "genshin", "lg_cr", "gw_deltaforce", "gw_arenabreakout", "gw_pubgsubscription"
+      ];
+
+      const state = {
+        items: [],
+        byId: new Map(),
+        cat: "top",
+        query: "",
+        selected: [],
+        paketIds: [],
+        format: "reel",
+        musiqi: "auto",
+        promo: "",
+        sourceLabel: "",
+      };
+
+      const elGrid = document.getElementById("grid");
+      const elSearch = document.getElementById("searchInput");
+      const elSearchClear = document.getElementById("searchClear");
+      const elCount = document.getElementById("countText");
+      const elSync = document.getElementById("syncText");
+      const elSelBadge = document.getElementById("selBadge");
+      const elSelTabNum = document.getElementById("selTabNum");
+      const elClearBtn = document.getElementById("clearBtn");
+      const elSelStrip = document.getElementById("selStrip");
+      const elMusicRow = document.getElementById("musicRow");
+      const elPromo = document.getElementById("promoInput");
+      const elFallbackGo = document.getElementById("fallbackGo");
+      const elPkgDrawer = document.getElementById("pkgDrawer");
+      const elPkgHead = document.getElementById("pkgHead");
+      const elPkgHeadText = document.getElementById("pkgHeadText");
+      const elPkgList = document.getElementById("pkgList");
+
+      if (isTg) {
+        elFallbackGo.style.display = "none";
+        document.body.style.paddingBottom = "198px";
+      }
+
+      function haptic(type) {
+        try {
+          if (!tg || !tg.HapticFeedback) return;
+          if (type === "select") tg.HapticFeedback.selectionChanged();
+          else tg.HapticFeedback.impactOccurred("medium");
+        } catch (_) {}
+      }
+
+      function norm(s) {
+        return (s || "")
+          .replace(/[əƏ]/g, "e").replace(/[öÖ]/g, "o").replace(/[üÜ]/g, "u")
+          .replace(/[şŞ]/g, "s").replace(/[çÇ]/g, "c").replace(/[ğĞ]/g, "g")
+          .replace(/[ıİ]/g, "i").toLowerCase().trim();
+      }
+
+      function parseLiveSiteJson(raw) {
+        const games = raw.games || {};
+        const covers = raw.covers || {};
+        const oos = raw.oos || {};
+        const list = [];
+        for (const [id, g] of Object.entries(games)) {
+          if (!g || !Array.isArray(g.pkgs) || !g.pkgs.length) continue;
+          const ad = NAMEFIX[g.name] || g.name || id;
+          const covObj = covers[id] || {};
+          let cov = covObj.wide || covObj.sq || g.cover || "";
+          if (cov && !cov.startsWith("http")) cov = SITE_ORIGIN + (cov.startsWith("/") ? cov : "/" + cov);
+          const paks = g.pkgs
+            .filter((p) => !(oos[id] && oos[id][String(p.id)]))
+            .map((p) => ({ id: String(p.id), ad: String(p.name || p.title || ""), q: Number(p.price || 0).toFixed(2) + " ₼", _num: Number(p.price || 0) }))
+            .sort((a, b) => a._num - b._num);
+          const allPaks = paks.length ? paks : g.pkgs.map((p) => ({ id: String(p.id), ad: String(p.name || ""), q: Number(p.price || 0).toFixed(2) + " ₼", _num: Number(p.price || 0) }));
+          const minN = allPaks.length ? allPaks[0]._num : null;
+          list.push({
+            id,
+            ad,
+            cat: g.cat || "mobile",
+            kapak: cov,
+            min: minN,
+            minTxt: minN !== null ? minN.toFixed(2) + "₼" : "",
+            top: TOP_IDS.includes(id),
+            topRank: TOP_IDS.includes(id) ? TOP_IDS.indexOf(id) : 999,
+            kw: "",
+            paks: allPaks.slice(0, 24),
+          });
+        }
+        return { yenilenme: "Canlı (universalepin.com)", mehsullar: list };
+      }
+
+      async function loadCatalog() {
+        const onMainSite = location.hostname.endsWith("universalepin.com");
+        let data = null;
+
+        if (onMainSite) {
+          try {
+            const r = await fetch("/assets/cat/games-az.json", { cache: "no-store" });
+            if (r.ok) {
+              data = parseLiveSiteJson(await r.json());
+              state.sourceLabel = "Canlı sayt";
+            }
+          } catch (_) {}
+        }
+
+        if (!data) {
+          try {
+            const r = await fetch("./kataloq-mini.json?v=" + Date.now());
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            data = await r.json();
+            state.sourceLabel = data.yenilenme ? "Sinxron: " + data.yenilenme.slice(0, 16).replace("T", " ") : "Kataloq hazırdır";
+          } catch (err) {
+            elGrid.innerHTML = '<div class="empty">⚠️ Kataloq yüklənmədi: ' + err.message + "</div>";
+            return;
+          }
+        }
+
+        state.items = data.mehsullar || [];
+        state.byId = new Map(state.items.map((x) => [x.id, x]));
+        elSync.textContent = state.sourceLabel;
+        renderAll();
+      }
+
+      function getFiltered() {
+        const q = norm(state.query);
+        let list = state.items;
+        if (q) {
+          list = list.filter((x) => norm(x.ad + " " + x.id + " " + (x.kw || "")).includes(q));
+        } else if (state.cat === "top") {
+          list = list.filter((x) => x.top).sort((a, b) => a.topRank - b.topRank);
+        } else if (state.cat === "selected") {
+          list = state.selected.map((id) => state.byId.get(id)).filter(Boolean);
+        } else {
+          list = list.filter((x) => x.cat === state.cat);
+        }
+        return list;
+      }
+
+      function toggleProduct(id) {
+        const idx = state.selected.indexOf(id);
+        if (idx >= 0) {
+          state.selected.splice(idx, 1);
+          state.paketIds = [];
+          haptic("select");
+        } else {
+          if (state.selected.length >= MAX_SEL) {
+            if (tg && tg.showAlert) tg.showAlert("Maksimum " + MAX_SEL + " məhsul seçə bilərsiniz.");
+            return;
+          }
+          state.selected.push(id);
+          if (state.selected.length !== 1) state.paketIds = [];
+          haptic("select");
+        }
+        renderAll();
+      }
+
+      function togglePackage(pid) {
+        const idx = state.paketIds.indexOf(pid);
+        if (idx >= 0) {
+          state.paketIds.splice(idx, 1);
+        } else {
+          if (state.paketIds.length >= MAX_PKG) return;
+          state.paketIds.push(pid);
+        }
+        haptic("select");
+        renderPackages();
+        updateActionButtons();
+      }
+
+      function renderPackages() {
+        if (state.selected.length !== 1) {
+          elPkgDrawer.classList.remove("show", "open");
+          return;
+        }
+        const item = state.byId.get(state.selected[0]);
+        if (!item || !item.paks || !item.paks.length) {
+          elPkgDrawer.classList.remove("show", "open");
+          return;
+        }
+        elPkgDrawer.classList.add("show");
+        elPkgHeadText.textContent = state.paketIds.length
+          ? "📋 Seçilmiş paketlər: " + state.paketIds.length + " / " + MAX_PKG
+          : "📋 " + item.ad + " — paket seç (Avto: ən populyar)";
+
+        elPkgList.innerHTML = "";
+        item.paks.forEach((p) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "pkg-chip" + (state.paketIds.includes(p.id) ? " active" : "");
+          btn.innerHTML = escapeHtml(p.ad) + "<span>" + escapeHtml(p.q) + "</span>";
+          btn.onclick = () => togglePackage(p.id);
+          elPkgList.appendChild(btn);
+        });
+      }
+
+      function escapeHtml(s) {
+        return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+
+      function renderGrid() {
+        const list = getFiltered();
+        elCount.textContent = list.length + " məhsul göstərilir";
+        if (!list.length) {
+          elGrid.innerHTML = '<div class="empty">Uyğun məhsul tapılmadı.</div>';
+          return;
+        }
+        const frag = document.createDocumentFragment();
+        list.forEach((item) => {
+          const selIdx = state.selected.indexOf(item.id);
+          const isSel = selIdx >= 0;
+          const card = document.createElement("article");
+          card.className = "card" + (isSel ? " selected" : "");
+          card.innerHTML =
+            '<div class="thumb-wrap">' +
+            (item.kapak ? '<img class="thumb" loading="lazy" src="' + escapeHtml(item.kapak) + '" alt="' + escapeHtml(item.ad) + '" />' : "") +
+            '<div class="thumb-fade"></div>' +
+            '<div class="sel-num">' + (isSel ? selIdx + 1 : "") + "</div>" +
+            (item.minTxt ? '<div class="price-pill">' + escapeHtml(item.minTxt) + "-dan</div>" : "") +
+            "</div>" +
+            '<div class="card-body">' +
+            '<div class="card-title">' + escapeHtml(item.ad) + "</div>" +
+            '<div class="card-sub">' + (item.paks ? item.paks.length + " paket" : "") + "</div>" +
+            "</div>";
+          card.onclick = () => toggleProduct(item.id);
+          frag.appendChild(card);
+        });
+        elGrid.innerHTML = "";
+        elGrid.appendChild(frag);
+      }
+
+      function renderSelectedBar() {
+        const n = state.selected.length;
+        elSelBadge.textContent = n + " / " + MAX_SEL;
+        elSelTabNum.textContent = String(n);
+        elClearBtn.classList.toggle("show", n > 0);
+
+        if (!n) {
+          elSelStrip.innerHTML = '<span class="sel-hint">1 və ya bir neçə məhsul seçin (maks. 8)</span>';
+          return;
+        }
+        elSelStrip.innerHTML = "";
+        state.selected.forEach((id) => {
+          const item = state.byId.get(id);
+          if (!item) return;
+          const tag = document.createElement("button");
+          tag.type = "button";
+          tag.className = "sel-tag";
+          tag.textContent = item.ad.slice(0, 18) + " ✕";
+          tag.onclick = () => toggleProduct(id);
+          elSelStrip.appendChild(tag);
+        });
+      }
+
+      function buildActionText() {
+        const n = state.selected.length;
+        if (!n) return "MƏHSUL SEÇİN";
+        const fmtLabel = state.format === "reel" ? "🎬 REEL HAZIRLA" : state.format === "poster" ? "🖼 POSTER HAZIRLA" : "📚 CAROUSEL HAZIRLA";
+        if (n === 1) {
+          const item = state.byId.get(state.selected[0]);
+          const qisa = (item ? item.ad : "1 MƏHSUL").slice(0, 16).toUpperCase();
+          return fmtLabel + " · " + qisa;
+        }
+        return fmtLabel + " · " + n + " MƏHSUL";
+      }
+
+      function updateActionButtons() {
+        const n = state.selected.length;
+        const label = buildActionText();
+        elFallbackGo.disabled = n === 0;
+        elFallbackGo.textContent = label;
+        elMusicRow.classList.toggle("hidden", state.format !== "reel");
+
+        if (isTg && tg && tg.MainButton) {
+          if (n > 0) {
+            tg.MainButton.setParams({ text: label, color: "#F3D27A", text_color: "#0B0A0D", is_active: true, is_visible: true });
+            tg.MainButton.show();
+          } else {
+            tg.MainButton.hide();
+          }
+        }
+      }
+
+      function submitOrder() {
+        if (!state.selected.length) return;
+        haptic("impact");
+        const payload = {
+          oyun_ids: state.selected,
+          paket_ids: state.selected.length === 1 ? state.paketIds : [],
+          format: state.format,
+          musiqi: state.musiqi,
+          promo_qeyd: (elPromo.value || "").trim().slice(0, 55),
+        };
+        const json = JSON.stringify(payload);
+        if (tg && typeof tg.sendData === "function" && isTg) {
+          tg.sendData(json);
+        } else {
+          alert("Preview payload (Telegram içində bota birbaşa gedir):\n\n" + json);
+        }
+      }
+
+      function renderAll() {
+        renderGrid();
+        renderSelectedBar();
+        renderPackages();
+        updateActionButtons();
+      }
+
+      // Events
+      document.getElementById("catBar").addEventListener("click", (e) => {
+        const btn = e.target.closest(".cat-btn");
+        if (!btn) return;
+        state.cat = btn.dataset.cat;
+        document.querySelectorAll(".cat-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        haptic("select");
+        renderGrid();
+      });
+
+      elSearch.addEventListener("input", () => {
+        state.query = elSearch.value;
+        elSearchClear.classList.toggle("show", Boolean(state.query));
+        renderGrid();
+      });
+
+      elSearchClear.addEventListener("click", () => {
+        elSearch.value = "";
+        state.query = "";
+        elSearchClear.classList.remove("show");
+        renderGrid();
+      });
+
+      elClearBtn.addEventListener("click", () => {
+        state.selected = [];
+        state.paketIds = [];
+        haptic("select");
+        renderAll();
+      });
+
+      elPkgHead.addEventListener("click", () => {
+        elPkgDrawer.classList.toggle("open");
+      });
+
+      document.querySelectorAll(".fmt-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.format = btn.dataset.fmt;
+          document.querySelectorAll(".fmt-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          haptic("select");
+          updateActionButtons();
+        });
+      });
+
+      document.querySelectorAll(".m-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.musiqi = btn.dataset.m;
+          document.querySelectorAll(".m-chip").forEach((b) => b.classList.toggle("active", b === btn));
+          haptic("select");
+        });
+      });
+
+      elFallbackGo.addEventListener("click", submitOrder);
+      if (tg && tg.MainButton) {
+        tg.MainButton.onClick(submitOrder);
+      }
+
+      loadCatalog();
+    })();
+  </script>
+</body>
+</html>
