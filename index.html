@@ -7,27 +7,23 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Onest:wght@400;500;600;700&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Onest:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b0a0d;
-      --card: #141007;
-      --card-hi: #1e170a;
+      --bg: #07080c;
+      --glass: rgba(255, 255, 255, 0.065);
+      --glass-hi: rgba(255, 255, 255, 0.115);
+      --border: rgba(255, 255, 255, 0.12);
+      --border-hi: rgba(243, 210, 122, 0.72);
+      --ink: #f5f5f7;
+      --ink-2: rgba(245, 245, 247, 0.7);
+      --ink-3: rgba(245, 245, 247, 0.45);
       --gold: #f3d27a;
-      --gold-light: #f6dc8c;
-      --gold-mid: #e2b65a;
-      --ivory: #fff4d6;
-      --text: #f6f1e6;
-      --muted: #a99e86;
-      --border: rgba(243, 210, 122, 0.22);
-      --border-hi: rgba(243, 210, 122, 0.85);
+      --gold-soft: rgba(243, 210, 122, 0.16);
       --danger: #ff7a70;
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       margin: 0;
@@ -36,30 +32,32 @@
       max-width: 100vw;
       overflow-x: hidden;
       background: var(--bg);
-      color: var(--text);
+      color: var(--ink);
       font-family: "Onest", -apple-system, BlinkMacSystemFont, sans-serif;
       overscroll-behavior: none;
     }
 
     body {
       min-height: 100vh;
-      padding-bottom: 248px;
-      background-image: radial-gradient(circle at 50% 0%, rgba(243, 210, 122, 0.14) 0%, rgba(11, 10, 13, 0) 48%);
+      padding-bottom: 108px;
+      background-image:
+        radial-gradient(circle at 18% 0%, rgba(124, 200, 255, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 86% 6%, rgba(243, 210, 122, 0.12) 0%, transparent 42%);
     }
 
-    /* Sticky Top Chrome */
+    /* Sticky Glass Header + Stepper */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(11, 10, 13, 0.92);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: rgba(7, 8, 12, 0.88);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 14px 10px;
+      padding: 12px 16px 11px;
     }
 
-    .brand-row {
+    .head-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -67,59 +65,116 @@
       margin-bottom: 10px;
     }
 
-    .brand {
+    .head-left {
       display: flex;
       align-items: center;
       gap: 8px;
+      min-width: 0;
     }
 
-    .brand-diamond {
-      width: 18px;
-      height: 18px;
-      flex-shrink: 0;
+    .back-pill {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
     }
+    .back-pill.show { display: inline-flex; }
 
     .brand-name {
       font-family: "Cinzel", serif;
       font-weight: 700;
-      font-size: 16px;
+      font-size: 15px;
       letter-spacing: 0.12em;
-      background: linear-gradient(180deg, var(--ivory), var(--gold), var(--gold-mid));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .meta-right {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .badge-count {
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(243, 210, 122, 0.14);
-      border: 1px solid rgba(243, 210, 122, 0.45);
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--gold);
+      color: var(--ink);
       white-space: nowrap;
     }
 
-    .btn-clear {
-      border: 1px solid rgba(255, 122, 112, 0.45);
-      background: rgba(255, 122, 112, 0.12);
-      color: var(--danger);
-      border-radius: 999px;
+    .step-badge {
       padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--border);
       font-size: 12px;
       font-weight: 600;
-      cursor: pointer;
-      display: none;
+      color: var(--ink-2);
+      white-space: nowrap;
     }
-    .btn-clear.show { display: inline-flex; align-items: center; }
 
-    /* Search */
+    /* 3-Step Clean Progress Bar */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .step-pill {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .step-bar {
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .step-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #fff, var(--gold));
+      transition: width 0.25s ease;
+    }
+
+    .step-pill.active .step-bar-fill,
+    .step-pill.done .step-bar-fill { width: 100%; }
+
+    .step-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .step-pill.active .step-lbl { color: var(--ink); }
+    .step-pill.done .step-lbl { color: var(--gold); }
+
+    /* Step Views */
+    .view { display: none; padding: 14px 16px 20px; }
+    .view.active { display: block; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-title {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: -0.03em;
+      margin: 0 0 4px;
+    }
+
+    .section-sub {
+      font-size: 13px;
+      color: var(--ink-2);
+      margin: 0 0 14px;
+    }
+
+    /* Step 1: Search + Categories + Clean 2-col Cards */
     .search-wrap {
       position: relative;
       margin-bottom: 10px;
@@ -127,20 +182,16 @@
 
     .search-input {
       width: 100%;
-      padding: 10px 36px 10px 36px;
+      padding: 11px 36px;
       border-radius: 14px;
       border: 1px solid var(--border);
-      background: rgba(20, 16, 7, 0.9);
-      color: var(--text);
+      background: var(--glass);
+      color: var(--ink);
       font-family: inherit;
       font-size: 14px;
       outline: none;
     }
-
-    .search-input:focus {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 2px rgba(243, 210, 122, 0.18);
-    }
+    .search-input:focus { border-color: var(--border-hi); }
 
     .search-icon {
       position: absolute;
@@ -148,7 +199,7 @@
       top: 50%;
       transform: translateY(-50%);
       font-size: 14px;
-      opacity: 0.7;
+      opacity: 0.65;
       pointer-events: none;
     }
 
@@ -158,23 +209,23 @@
       top: 50%;
       transform: translateY(-50%);
       border: none;
-      background: rgba(255, 255, 255, 0.12);
-      color: var(--text);
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--ink);
       width: 22px;
       height: 22px;
       border-radius: 50%;
-      font-size: 12px;
+      font-size: 11px;
       cursor: pointer;
       display: none;
     }
     .search-x.show { display: block; }
 
-    /* Category Pills */
     .cats {
       display: flex;
       gap: 7px;
       overflow-x: auto;
       scrollbar-width: none;
+      margin-bottom: 12px;
       padding-bottom: 2px;
     }
     .cats::-webkit-scrollbar { display: none; }
@@ -182,68 +233,49 @@
     .cat-btn {
       flex-shrink: 0;
       border: 1px solid var(--border);
-      background: rgba(20, 16, 7, 0.85);
-      color: var(--muted);
-      padding: 7px 12px;
+      background: var(--glass);
+      color: var(--ink-2);
+      padding: 8px 13px;
       border-radius: 999px;
       font-family: inherit;
       font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
-
     .cat-btn.active {
-      background: linear-gradient(180deg, var(--gold-light), var(--gold-mid));
-      border-color: var(--gold);
+      background: var(--ink);
+      border-color: var(--ink);
       color: var(--bg);
       font-weight: 700;
     }
 
-    /* Info Strip */
-    .status-strip {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 14px 4px;
-      font-size: 11.5px;
-      color: var(--muted);
-    }
-
-    /* Product Grid */
     .grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 10px;
-      padding: 8px 14px 18px;
-      width: 100%;
+      gap: 11px;
     }
 
     .card {
       position: relative;
-      border-radius: 16px;
+      border-radius: 18px;
       overflow: hidden;
-      background: var(--card);
+      background: var(--glass);
       border: 1.5px solid var(--border);
       cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
-      display: flex;
-      flex-direction: column;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
     }
-
     .card:active { transform: scale(0.97); }
-
     .card.selected {
       border-color: var(--gold);
-      background: var(--card-hi);
-      box-shadow: 0 0 0 1px rgba(243, 210, 122, 0.45), 0 8px 24px rgba(243, 210, 122, 0.18);
+      background: var(--glass-hi);
+      box-shadow: 0 8px 26px rgba(243, 210, 122, 0.16);
     }
 
     .thumb-wrap {
       position: relative;
       width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #17131e;
+      aspect-ratio: 16 / 10;
+      background: #12151f;
       overflow: hidden;
     }
 
@@ -254,381 +286,528 @@
       display: block;
     }
 
-    .thumb-fade {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, transparent 42%, rgba(20, 16, 7, 0.92) 100%);
-      pointer-events: none;
+    .thumb-mono {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, rgba(243, 210, 122, 0.28), #11141e 72%);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 800;
+      font-size: 24px;
+      color: var(--ink);
     }
 
     .sel-num {
       position: absolute;
-      top: 7px;
-      right: 7px;
+      top: 8px;
+      right: 8px;
       width: 24px;
       height: 24px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: "Unbounded", sans-serif;
-      font-size: 11px;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 11.5px;
       font-weight: 800;
-      background: rgba(11, 10, 13, 0.72);
-      border: 1.5px solid rgba(255, 244, 214, 0.35);
+      background: rgba(7, 8, 12, 0.65);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
       color: transparent;
-      transition: all 0.15s ease;
     }
-
     .card.selected .sel-num {
       background: var(--gold);
-      border-color: var(--ivory);
+      border-color: #fff;
       color: var(--bg);
-      box-shadow: 0 2px 10px rgba(243, 210, 122, 0.55);
     }
 
     .price-pill {
       position: absolute;
-      left: 7px;
-      bottom: 6px;
-      padding: 3px 8px;
-      border-radius: 8px;
-      background: rgba(11, 10, 13, 0.84);
-      border: 1px solid rgba(243, 210, 122, 0.5);
-      font-family: "Unbounded", sans-serif;
-      font-size: 10.5px;
+      left: 8px;
+      bottom: 8px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(7, 8, 12, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 11px;
       font-weight: 700;
       color: var(--gold);
     }
 
-    .card-body {
-      padding: 8px 10px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
+    .card-body { padding: 9px 11px 11px; }
     .card-title {
+      font-family: "Plus Jakarta Sans", sans-serif;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 13.5px;
       line-height: 1.25;
-      color: #fff;
+      color: var(--ink);
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+    .card-sub { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
 
-    .card-sub {
-      font-size: 11px;
-      color: var(--muted);
+    /* Step 2: Format + Visual Template Cards */
+    .block-lbl {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-3);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin: 18px 0 9px;
+    }
+    .block-lbl:first-of-type { margin-top: 4px; }
+
+    .fmt-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
     }
 
-    /* Empty / Loading */
-    .empty {
-      grid-column: 1 / -1;
+    .fmt-card {
+      border: 1.5px solid var(--border);
+      background: var(--glass);
+      color: var(--ink);
+      border-radius: 18px;
+      padding: 14px 8px;
       text-align: center;
-      padding: 40px 16px;
-      color: var(--muted);
-      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font-family: inherit;
+    }
+    .fmt-card.active {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+    }
+    .fmt-ico { font-size: 22px; }
+    .fmt-name { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700; font-size: 13px; }
+    .fmt-meta { font-size: 11px; color: var(--ink-3); }
+
+    .tpl-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tpl-card {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      border: 1.5px solid var(--border);
+      background: var(--glass);
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      width: 100%;
+    }
+    .tpl-card.active {
+      border-color: var(--gold);
+      background: var(--glass-hi);
+      box-shadow: 0 6px 22px rgba(243, 210, 122, 0.14);
+    }
+
+    .tpl-swatch {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .sw-glass { background: linear-gradient(145deg, rgba(255,255,255,0.18), rgba(124,200,255,0.14), #0c0f18); }
+    .sw-bento { background: linear-gradient(145deg, #161a24, #0d1018); box-shadow: inset 0 0 0 2px rgba(243,210,122,0.28); }
+    .sw-deck  { background: linear-gradient(135deg, #1b1730, #0d1522 60%, rgba(243,210,122,0.28)); }
+    .sw-light { background: linear-gradient(145deg, #ffffff, #e8e8ed); color: #1d1d1f; border-color: rgba(0,0,0,0.08); }
+    .sw-gold  { background: linear-gradient(145deg, #271e0a, #141007); border-color: rgba(243,210,122,0.55); }
+
+    .tpl-info { flex: 1; min-width: 0; }
+    .tpl-title {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 700;
+      font-size: 14.5px;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tpl-tag {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      font-weight: 700;
+    }
+    .tpl-desc { font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+
+    .tpl-radio {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      flex-shrink: 0;
+    }
+    .tpl-card.active .tpl-radio {
+      border-color: var(--gold);
+      background: radial-gradient(circle, var(--gold) 45%, transparent 50%);
     }
 
     /* Single-Product Package Picker */
-    .pkg-drawer {
-      margin: 0 14px 14px;
-      border-radius: 16px;
-      background: rgba(20, 16, 7, 0.94);
-      border: 1px solid rgba(243, 210, 122, 0.4);
+    .pkg-box {
+      margin-top: 16px;
+      border-radius: 18px;
+      background: var(--glass);
+      border: 1px solid var(--border);
       overflow: hidden;
       display: none;
     }
-    .pkg-drawer.show { display: block; }
-
+    .pkg-box.show { display: block; }
     .pkg-head {
+      padding: 13px 15px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      padding: 11px 14px;
-      cursor: pointer;
+      align-items: center;
       font-size: 13px;
       font-weight: 600;
-      color: var(--ivory);
+      cursor: pointer;
     }
-
-    .pkg-list {
+    .pkg-chips {
       display: none;
       flex-wrap: wrap;
       gap: 7px;
-      padding: 0 12px 12px;
+      padding: 0 13px 13px;
     }
-    .pkg-drawer.open .pkg-list { display: flex; }
-
+    .pkg-box.open .pkg-chips { display: flex; }
     .pkg-chip {
       border: 1px solid var(--border);
-      background: rgba(255, 244, 214, 0.05);
-      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--ink);
       border-radius: 10px;
       padding: 7px 10px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
-    .pkg-chip span { color: var(--gold); margin-left: 4px; }
-    .pkg-chip.active {
-      background: rgba(243, 210, 122, 0.2);
-      border-color: var(--gold);
-      color: #fff;
-    }
+    .pkg-chip span { color: var(--gold); margin-left: 5px; }
+    .pkg-chip.active { border-color: var(--gold); background: var(--gold-soft); }
 
-    /* Sticky Bottom Studio Dock */
-    .dock {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      width: 100%;
-      max-width: 100vw;
-      z-index: 40;
-      background: rgba(14, 12, 16, 0.96);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-top: 1px solid rgba(243, 210, 122, 0.35);
-      padding: 10px 14px 14px;
+    /* Step 3: Summary + Music + Promo */
+    .summary-card {
+      border-radius: 20px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      padding: 15px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
-      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.65);
+      gap: 11px;
     }
-    .dock > * { min-width: 0; max-width: 100%; }
 
-    .sel-strip {
+    .sum-row {
       display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      min-height: 24px;
+      gap: 12px;
+      font-size: 13.5px;
     }
-    .sel-strip::-webkit-scrollbar { display: none; }
+    .sum-k { color: var(--ink-3); }
+    .sum-v { font-weight: 700; color: var(--ink); text-align: right; }
 
-    .sel-hint {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .sel-tag {
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 9px;
-      border-radius: 999px;
-      background: rgba(243, 210, 122, 0.16);
-      border: 1px solid rgba(243, 210, 122, 0.5);
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--ivory);
-      cursor: pointer;
-    }
-
-    .fmt-row {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 7px;
-    }
-
-    .fmt-btn {
-      border: 1px solid var(--border);
-      background: rgba(20, 16, 7, 0.88);
-      color: var(--text);
-      padding: 9px 4px;
-      border-radius: 12px;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
-      cursor: pointer;
-      transition: all 0.14s ease;
-    }
-
-    .fmt-btn.active {
-      background: linear-gradient(180deg, var(--gold-light), var(--gold-mid));
-      border-color: var(--gold);
-      color: var(--bg);
-    }
-
-    .tpl-row {
+    .sum-chips {
       display: flex;
-      align-items: center;
+      flex-wrap: wrap;
       gap: 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
     }
-    .tpl-row::-webkit-scrollbar { display: none; }
-
-    .t-chip {
-      flex-shrink: 0;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--muted);
-      padding: 6px 11px;
-      border-radius: 999px;
-      font-family: inherit;
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.14s ease;
-    }
-
-    .t-chip.active {
-      border-color: var(--gold);
-      background: rgba(243, 210, 122, 0.22);
-      color: var(--ivory);
-      font-weight: 700;
-    }
-
-    .music-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .music-row::-webkit-scrollbar { display: none; }
-    .music-row.hidden { display: none; }
-
-    .m-chip {
-      flex-shrink: 0;
-      border: 1px solid var(--border);
-      background: rgba(255, 244, 214, 0.05);
-      color: var(--muted);
+    .sum-chip {
       padding: 5px 10px;
       border-radius: 999px;
-      font-size: 11.5px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .music-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .m-btn {
+      border: 1.5px solid var(--border);
+      background: var(--glass);
+      color: var(--ink-2);
+      padding: 11px 6px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
     }
-
-    .m-chip.active {
+    .m-btn.active {
       border-color: var(--gold);
-      background: rgba(243, 210, 122, 0.2);
-      color: var(--gold);
+      background: var(--gold-soft);
+      color: var(--ink);
+      font-weight: 700;
     }
 
     .promo-input {
       width: 100%;
-      padding: 8px 12px;
-      border-radius: 11px;
+      padding: 12px 14px;
+      border-radius: 14px;
       border: 1px solid var(--border);
-      background: rgba(20, 16, 7, 0.9);
-      color: var(--text);
+      background: var(--glass);
+      color: var(--ink);
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 14px;
       outline: none;
     }
-    .promo-input:focus { border-color: var(--gold); }
+    .promo-input:focus { border-color: var(--border-hi); }
 
-    .fallback-go {
-      width: 100%;
-      padding: 13px 16px;
+    /* Ultra-clean Slim Bottom Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: rgba(11, 12, 17, 0.94);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-top: 1px solid var(--border);
+      padding: 11px 16px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .bottom-bar.tg-hidden { display: none; }
+
+    .bot-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .bot-main { font-size: 13px; font-weight: 700; color: var(--ink); }
+    .bot-clear {
+      background: none;
       border: none;
-      border-radius: 14px;
-      background: linear-gradient(180deg, var(--gold-light), var(--gold-mid));
+      padding: 0;
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: none;
+    }
+    .bot-clear.show { display: inline-block; }
+
+    .primary-btn {
+      padding: 12px 22px;
+      border: none;
+      border-radius: 999px;
+      background: var(--ink);
       color: var(--bg);
-      font-family: "Unbounded", sans-serif;
-      font-size: 13px;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 14px;
       font-weight: 800;
       cursor: pointer;
-      letter-spacing: 0.03em;
+      white-space: nowrap;
     }
-    .fallback-go:disabled {
-      opacity: 0.38;
-      cursor: not-allowed;
-    }
+    .primary-btn.gold { background: linear-gradient(180deg, #f6dc8c, #e2b65a); }
+    .primary-btn:disabled { opacity: 0.32; cursor: not-allowed; }
+
+    .empty { grid-column: 1 / -1; text-align: center; padding: 36px 12px; color: var(--ink-3); font-size: 14px; }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand-row">
-      <div class="brand">
-        <svg class="brand-diamond" viewBox="0 0 24 24" fill="none">
-          <path d="M12 2L22 12L12 22L2 12L12 2Z" stroke="#F3D27A" stroke-width="1.8" fill="rgba(243,210,122,0.18)" />
-          <path d="M12 6.5L17.5 12L12 17.5L6.5 12L12 6.5Z" fill="#F3D27A" />
-        </svg>
+    <div class="head-row">
+      <div class="head-left">
+        <button id="backBtn" class="back-pill" type="button">← Geri</button>
         <span class="brand-name">UNIVERSAL STUDIO</span>
       </div>
-      <div class="meta-right">
-        <span id="selBadge" class="badge-count">0 / 8</span>
-        <button id="clearBtn" class="btn-clear" type="button">Təmizlə</button>
+      <span id="stepBadge" class="step-badge">Addım 1 / 3</span>
+    </div>
+    <div class="stepper">
+      <div class="step-pill active" data-go="1">
+        <div class="step-bar"><div class="step-bar-fill"></div></div>
+        <span class="step-lbl">1. Məhsul</span>
+      </div>
+      <div class="step-pill" data-go="2">
+        <div class="step-bar"><div class="step-bar-fill"></div></div>
+        <span class="step-lbl">2. Format & Şablon</span>
+      </div>
+      <div class="step-pill" data-go="3">
+        <div class="step-bar"><div class="step-bar-fill"></div></div>
+        <span class="step-lbl">3. Hazırla</span>
       </div>
     </div>
+  </header>
+
+  <!-- ADDIM 1: MƏHSUL SEÇİMİ -->
+  <section id="view1" class="view active">
+    <h1 class="section-title">Məhsul seçin</h1>
+    <p class="section-sub">1 və ya 8-ə qədər məhsula toxunun, sonra davam edin</p>
 
     <div class="search-wrap">
       <span class="search-icon">🔍</span>
-      <input id="searchInput" class="search-input" type="search" placeholder="Axtar: PUBG, Nitro, Stars, Steam, Valorant..." autocomplete="off" />
+      <input id="searchInput" class="search-input" type="search" placeholder="Axtar: PUBG, Nitro, Stars, Steam..." autocomplete="off" />
       <button id="searchClear" class="search-x" type="button">✕</button>
     </div>
 
     <div id="catBar" class="cats">
-      <button class="cat-btn active" data-cat="top" type="button">🔥 Top</button>
+      <button class="cat-btn active" data-cat="top" type="button">🔥 Populyar</button>
       <button class="cat-btn" data-cat="mobile" type="button">🎮 Mobil</button>
-      <button class="cat-btn" data-cat="game" type="button">🕹 Oyun</button>
-      <button class="cat-btn" data-cat="card" type="button">🎁 Kart</button>
-      <button class="cat-btn" data-cat="app" type="button">⭐ Tətbiq</button>
+      <button class="cat-btn" data-cat="game" type="button">🕹 PC & Oyun</button>
+      <button class="cat-btn" data-cat="card" type="button">🎁 Kartlar</button>
+      <button class="cat-btn" data-cat="app" type="button">⭐ Abunəlik</button>
       <button class="cat-btn" data-cat="selected" type="button">✅ Seçilən (<span id="selTabNum">0</span>)</button>
     </div>
-  </header>
 
-  <div class="status-strip">
-    <span id="countText">Yüklənir...</span>
-    <span id="syncText">universalepin.com</span>
-  </div>
-
-  <!-- Single-product custom package picker -->
-  <section id="pkgDrawer" class="pkg-drawer">
-    <div id="pkgHead" class="pkg-head">
-      <span id="pkgHeadText">📋 Paketləri fərdiləşdir (Avto: ən populyar)</span>
-      <span id="pkgArrow">▾</span>
-    </div>
-    <div id="pkgList" class="pkg-list"></div>
+    <main id="grid" class="grid">
+      <div class="empty">Kataloq yüklənir...</div>
+    </main>
   </section>
 
-  <main id="grid" class="grid">
-    <div class="empty">Kataloq yüklənir...</div>
-  </main>
+  <!-- ADDIM 2: FORMAT & DİZAYN ŞABLONU -->
+  <section id="view2" class="view">
+    <h1 class="section-title">Format və Üslub</h1>
+    <p class="section-sub">Reklamın formatını və Apple dizayn şablonunu seçin</p>
 
-  <section class="dock">
-    <div id="selStrip" class="sel-strip">
-      <span class="sel-hint">1 və ya bir neçə məhsul seçin (maks. 8)</span>
+    <div class="block-lbl">Format</div>
+    <div class="fmt-grid">
+      <button class="fmt-card active" data-fmt="reel" type="button">
+        <span class="fmt-ico">🎬</span>
+        <span class="fmt-name">Reel Video</span>
+        <span class="fmt-meta">9:16 · Səsli</span>
+      </button>
+      <button class="fmt-card" data-fmt="poster" type="button">
+        <span class="fmt-ico">🖼</span>
+        <span class="fmt-name">Poster</span>
+        <span class="fmt-meta">4:5 · Şəkil</span>
+      </button>
+      <button class="fmt-card" data-fmt="carousel" type="button">
+        <span class="fmt-ico">📚</span>
+        <span class="fmt-name">Carousel</span>
+        <span class="fmt-meta">4:5 · Albom</span>
+      </button>
     </div>
 
-    <div id="tplRow" class="tpl-row">
-      <button class="t-chip active" data-tpl="glass-flow" type="button">🍏 Liquid Glass</button>
-      <button class="t-chip" data-tpl="bento-pro" type="button">🍱 Apple Bento</button>
-      <button class="t-chip" data-tpl="cinema-deck" type="button">🃏 Axıcı Kartlar</button>
-      <button class="t-chip" data-tpl="titanium-light" type="button">🤍 Ceramic Light</button>
-      <button class="t-chip" data-tpl="obsidian-gold" type="button">👑 Classic Gold</button>
+    <div class="block-lbl">Dizayn Şablonu</div>
+    <div class="tpl-list">
+      <button class="tpl-card active" data-tpl="glass-flow" type="button">
+        <div class="tpl-swatch sw-glass">🍏</div>
+        <div class="tpl-info">
+          <div class="tpl-title">Liquid Glass <span class="tpl-tag">Tövsiyə</span></div>
+          <div class="tpl-desc">Minimalist buzlu şüşə kartlar və yumşaq ambient fon</div>
+        </div>
+        <div class="tpl-radio"></div>
+      </button>
+
+      <button class="tpl-card" data-tpl="bento-pro" type="button">
+        <div class="tpl-swatch sw-bento">🍱</div>
+        <div class="tpl-info">
+          <div class="tpl-title">Apple Bento</div>
+          <div class="tpl-desc">Apple Keynote üslubunda asimmetrik şüşə kafel düzülüşü</div>
+        </div>
+        <div class="tpl-radio"></div>
+      </button>
+
+      <button class="tpl-card" data-tpl="cinema-deck" type="button">
+        <div class="tpl-swatch sw-deck">🃏</div>
+        <div class="tpl-info">
+          <div class="tpl-title">Axıcı Kartlar 3D</div>
+          <div class="tpl-desc">3D perspektivdə yan-yana süzülən şüşə kart karuseli</div>
+        </div>
+        <div class="tpl-radio"></div>
+      </button>
+
+      <button class="tpl-card" data-tpl="titanium-light" type="button">
+        <div class="tpl-swatch sw-light">🤍</div>
+        <div class="tpl-info">
+          <div class="tpl-title">Ceramic Light</div>
+          <div class="tpl-desc">Apple Store açıq mirvari ağ tema və südlü şüşə kartlar</div>
+        </div>
+        <div class="tpl-radio"></div>
+      </button>
+
+      <button class="tpl-card" data-tpl="obsidian-gold" type="button">
+        <div class="tpl-swatch sw-gold">👑</div>
+        <div class="tpl-info">
+          <div class="tpl-title">Classic Gold</div>
+          <div class="tpl-desc">Tünd obsidian və parlaq qızılı lüks üslub</div>
+        </div>
+        <div class="tpl-radio"></div>
+      </button>
     </div>
 
-    <div class="fmt-row">
-      <button class="fmt-btn active" data-fmt="reel" type="button">🎬 Reel 9:16</button>
-      <button class="fmt-btn" data-fmt="poster" type="button">🖼 Poster 4:5</button>
-      <button class="fmt-btn" data-fmt="carousel" type="button">📚 Carousel</button>
+    <div id="pkgBox" class="pkg-box">
+      <div id="pkgHead" class="pkg-head">
+        <span id="pkgHeadText">📋 Paketləri əllə seç (hazırda: Avto)</span>
+        <span>▾</span>
+      </div>
+      <div id="pkgChips" class="pkg-chips"></div>
     </div>
-
-    <div id="musicRow" class="music-row">
-      <button class="m-chip active" data-m="auto" type="button">✨ Avto Səs</button>
-      <button class="m-chip" data-m="cyber" type="button">⚡ Cyber</button>
-      <button class="m-chip" data-m="gaming" type="button">🎮 Gaming</button>
-      <button class="m-chip" data-m="luxury" type="button">👑 Luxury</button>
-      <button class="m-chip" data-m="hype" type="button">🔥 Hype</button>
-      <button class="m-chip" data-m="yox" type="button">🔇 Səssiz</button>
-    </div>
-
-    <input id="promoInput" class="promo-input" type="text" maxlength="55" placeholder="Opsional kampaniya qeydi (məs: Həftəsonu Endirimi)" />
-
-    <button id="fallbackGo" class="fallback-go" type="button" disabled>MƏHSUL SEÇİN</button>
   </section>
+
+  <!-- ADDIM 3: YEKUN TƏSDİQ & HAZIRLA -->
+  <section id="view3" class="view">
+    <h1 class="section-title">Son yoxlama</h1>
+    <p class="section-sub">Hər şey hazırdırsa reklamı 0 AI tokenlə başladın</p>
+
+    <div class="summary-card">
+      <div class="sum-row">
+        <span class="sum-k">Format</span>
+        <span id="sumFmt" class="sum-v">🎬 Reel Video</span>
+      </div>
+      <div class="sum-row">
+        <span class="sum-k">Şablon</span>
+        <span id="sumTpl" class="sum-v">🍏 Liquid Glass</span>
+      </div>
+      <div class="sum-row">
+        <span class="sum-k">Məhsullar</span>
+        <span id="sumCount" class="sum-v">0 məhsul</span>
+      </div>
+      <div id="sumChips" class="sum-chips"></div>
+    </div>
+
+    <div id="musicSection">
+      <div class="block-lbl">Reel Musiqisi (SFX avtomatik)</div>
+      <div class="music-grid">
+        <button class="m-btn active" data-m="auto" type="button">✨ Avto</button>
+        <button class="m-btn" data-m="luxury" type="button">👑 Luxury</button>
+        <button class="m-btn" data-m="cyber" type="button">⚡ Cyber</button>
+        <button class="m-btn" data-m="gaming" type="button">🎮 Gaming</button>
+        <button class="m-btn" data-m="hype" type="button">🔥 Hype</button>
+        <button class="m-btn" data-m="yox" type="button">🔇 Səssiz</button>
+      </div>
+    </div>
+
+    <div class="block-lbl">Başlıq Qeydi (Opsional)</div>
+    <input id="promoInput" class="promo-input" type="text" maxlength="55" placeholder="Məs: Həftəsonu Endirimi, Anında Yükləmə..." />
+  </section>
+
+  <footer id="bottomBar" class="bottom-bar">
+    <div class="bot-info">
+      <span id="botMain" class="bot-main">Məhsul seçin</span>
+      <button id="botClear" class="bot-clear" type="button">Seçimi təmizlə</button>
+    </div>
+    <button id="primaryBtn" class="primary-btn" type="button" disabled>Davam et →</button>
+  </footer>
 
   <script>
     (function () {
@@ -639,70 +818,74 @@
         tg.ready();
         tg.expand();
         try {
-          tg.setHeaderColor("#0B0A0D");
-          tg.setBackgroundColor("#0B0A0D");
+          tg.setHeaderColor("#07080C");
+          tg.setBackgroundColor("#07080C");
         } catch (_) {}
       }
 
       const MAX_SEL = 8;
       const MAX_PKG = 6;
       const SITE_ORIGIN = "https://www.universalepin.com";
-      const NAMEFIX = {
-        GIFTCARDDISCORD: "Discord Nitro",
-        GIFTCARDROBUX: "Roblox Robux",
-        STATEOFSURVIVAL: "State of Survival",
-        LIFEAFTER: "LifeAfter",
-        ACERACER: "Ace Racer",
-        SUPERSUS: "Super Sus",
-        FARLIGHT84: "Farlight 84",
-      };
+      const NAMEFIX = { GIFTCARDDISCORD: "Discord Nitro", GIFTCARDROBUX: "Roblox Robux" };
       const TOP_IDS = [
         "pubg", "gw_mobilelegend", "gw_ffcis", "gw_giftcarddiscord", "eb_g39",
         "lg_bs", "lg_coc", "eb_g12", "gw_giftcardrobux", "gw_giftcardroblox",
         "gw_giftcardsteam", "gw_giftcardpsn", "gw_giftcardxbox", "gw_giftcarditunes", "gw_giftcardnintendo",
         "genshin", "lg_cr", "gw_deltaforce", "gw_arenabreakout", "gw_pubgsubscription"
       ];
+      const FMT_NAME = { reel: "🎬 Reel Video (9:16)", poster: "🖼 Poster Şəkil (4:5)", carousel: "📚 Carousel Albom (4:5)" };
+      const TPL_NAME = {
+        "glass-flow": "🍏 Liquid Glass",
+        "bento-pro": "🍱 Apple Bento",
+        "cinema-deck": "🃏 Axıcı Kartlar 3D",
+        "titanium-light": "🤍 Ceramic Light",
+        "obsidian-gold": "👑 Classic Gold",
+      };
 
       const state = {
+        step: 1,
         items: [],
         byId: new Map(),
         cat: "top",
         query: "",
         selected: [],
         paketIds: [],
-        sablon: "glass-flow",
         format: "reel",
+        sablon: "glass-flow",
         musiqi: "auto",
-        promo: "",
-        sourceLabel: "",
       };
 
+      const elViews = { 1: document.getElementById("view1"), 2: document.getElementById("view2"), 3: document.getElementById("view3") };
+      const elStepBadge = document.getElementById("stepBadge");
+      const elBackBtn = document.getElementById("backBtn");
       const elGrid = document.getElementById("grid");
       const elSearch = document.getElementById("searchInput");
       const elSearchClear = document.getElementById("searchClear");
-      const elCount = document.getElementById("countText");
-      const elSync = document.getElementById("syncText");
-      const elSelBadge = document.getElementById("selBadge");
       const elSelTabNum = document.getElementById("selTabNum");
-      const elClearBtn = document.getElementById("clearBtn");
-      const elSelStrip = document.getElementById("selStrip");
-      const elMusicRow = document.getElementById("musicRow");
-      const elPromo = document.getElementById("promoInput");
-      const elFallbackGo = document.getElementById("fallbackGo");
-      const elPkgDrawer = document.getElementById("pkgDrawer");
+      const elPkgBox = document.getElementById("pkgBox");
       const elPkgHead = document.getElementById("pkgHead");
       const elPkgHeadText = document.getElementById("pkgHeadText");
-      const elPkgList = document.getElementById("pkgList");
+      const elPkgChips = document.getElementById("pkgChips");
+      const elSumFmt = document.getElementById("sumFmt");
+      const elSumTpl = document.getElementById("sumTpl");
+      const elSumCount = document.getElementById("sumCount");
+      const elSumChips = document.getElementById("sumChips");
+      const elMusicSection = document.getElementById("musicSection");
+      const elPromo = document.getElementById("promoInput");
+      const elBottomBar = document.getElementById("bottomBar");
+      const elBotMain = document.getElementById("botMain");
+      const elBotClear = document.getElementById("botClear");
+      const elPrimaryBtn = document.getElementById("primaryBtn");
 
       if (isTg) {
-        elFallbackGo.style.display = "none";
-        document.body.style.paddingBottom = "198px";
+        elBottomBar.classList.add("tg-hidden");
+        document.body.style.paddingBottom = "30px";
       }
 
-      function haptic(type) {
+      function haptic(kind) {
         try {
           if (!tg || !tg.HapticFeedback) return;
-          if (type === "select") tg.HapticFeedback.selectionChanged();
+          if (kind === "select") tg.HapticFeedback.selectionChanged();
           else tg.HapticFeedback.impactOccurred("medium");
         } catch (_) {}
       }
@@ -714,10 +897,17 @@
           .replace(/[ıİ]/g, "i").toLowerCase().trim();
       }
 
+      function esc(s) {
+        return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+
+      function monogram(ad) {
+        const w = (ad || "US").trim().split(/\s+/);
+        return w.length >= 2 ? (w[0][0] + w[1][0]).toUpperCase() : (w[0] || "US").slice(0, 2).toUpperCase();
+      }
+
       function parseLiveSiteJson(raw) {
-        const games = raw.games || {};
-        const covers = raw.covers || {};
-        const oos = raw.oos || {};
+        const games = raw.games || {}, covers = raw.covers || {}, oos = raw.oos || {};
         const list = [];
         for (const [id, g] of Object.entries(games)) {
           if (!g || !Array.isArray(g.pkgs) || !g.pkgs.length) continue;
@@ -727,210 +917,202 @@
           if (cov && !cov.startsWith("http")) cov = SITE_ORIGIN + (cov.startsWith("/") ? cov : "/" + cov);
           const paks = g.pkgs
             .filter((p) => !(oos[id] && oos[id][String(p.id)]))
-            .map((p) => ({ id: String(p.id), ad: String(p.name || p.title || ""), q: Number(p.price || 0).toFixed(2) + " ₼", _num: Number(p.price || 0) }))
-            .sort((a, b) => a._num - b._num);
-          const allPaks = paks.length ? paks : g.pkgs.map((p) => ({ id: String(p.id), ad: String(p.name || ""), q: Number(p.price || 0).toFixed(2) + " ₼", _num: Number(p.price || 0) }));
-          const minN = allPaks.length ? allPaks[0]._num : null;
+            .map((p) => ({ id: String(p.id), ad: String(p.name || ""), q: Number(p.price || 0).toFixed(2) + " ₼", _n: Number(p.price || 0) }))
+            .sort((a, b) => a._n - b._n);
+          const allPaks = paks.length ? paks : g.pkgs.map((p) => ({ id: String(p.id), ad: String(p.name || ""), q: Number(p.price || 0).toFixed(2) + " ₼", _n: Number(p.price || 0) }));
+          const minN = allPaks.length ? allPaks[0]._n : null;
           list.push({
-            id,
-            ad,
-            cat: g.cat || "mobile",
-            kapak: cov,
-            min: minN,
+            id, ad, cat: g.cat || "mobile", kapak: cov, min: minN,
             minTxt: minN !== null ? minN.toFixed(2) + "₼" : "",
             top: TOP_IDS.includes(id),
             topRank: TOP_IDS.includes(id) ? TOP_IDS.indexOf(id) : 999,
-            kw: "",
-            paks: allPaks.slice(0, 24),
+            kw: "", paks: allPaks.slice(0, 24),
           });
         }
-        return { yenilenme: "Canlı (universalepin.com)", mehsullar: list };
+        return { mehsullar: list };
       }
 
       async function loadCatalog() {
-        const onMainSite = location.hostname.endsWith("universalepin.com");
         let data = null;
-
-        if (onMainSite) {
+        if (location.hostname.endsWith("universalepin.com")) {
           try {
             const r = await fetch("/assets/cat/games-az.json", { cache: "no-store" });
-            if (r.ok) {
-              data = parseLiveSiteJson(await r.json());
-              state.sourceLabel = "Canlı sayt";
-            }
+            if (r.ok) data = parseLiveSiteJson(await r.json());
           } catch (_) {}
         }
-
         if (!data) {
           try {
             const r = await fetch("./kataloq-mini.json?v=" + Date.now());
             if (!r.ok) throw new Error("HTTP " + r.status);
             data = await r.json();
-            state.sourceLabel = data.yenilenme ? "Sinxron: " + data.yenilenme.slice(0, 16).replace("T", " ") : "Kataloq hazırdır";
           } catch (err) {
-            elGrid.innerHTML = '<div class="empty">⚠️ Kataloq yüklənmədi: ' + err.message + "</div>";
+            elGrid.innerHTML = '<div class="empty">⚠️ Kataloq yüklənmədi: ' + esc(err.message) + "</div>";
             return;
           }
         }
-
         state.items = data.mehsullar || [];
         state.byId = new Map(state.items.map((x) => [x.id, x]));
-        elSync.textContent = state.sourceLabel;
         renderAll();
       }
 
       function getFiltered() {
         const q = norm(state.query);
-        let list = state.items;
-        if (q) {
-          list = list.filter((x) => norm(x.ad + " " + x.id + " " + (x.kw || "")).includes(q));
-        } else if (state.cat === "top") {
-          list = list.filter((x) => x.top).sort((a, b) => a.topRank - b.topRank);
-        } else if (state.cat === "selected") {
-          list = state.selected.map((id) => state.byId.get(id)).filter(Boolean);
-        } else {
-          list = list.filter((x) => x.cat === state.cat);
-        }
-        return list;
+        if (q) return state.items.filter((x) => norm(x.ad + " " + x.id + " " + (x.kw || "")).includes(q));
+        if (state.cat === "top") return state.items.filter((x) => x.top).sort((a, b) => a.topRank - b.topRank);
+        if (state.cat === "selected") return state.selected.map((id) => state.byId.get(id)).filter(Boolean);
+        return state.items.filter((x) => x.cat === state.cat);
       }
 
-      function toggleProduct(id) {
-        const idx = state.selected.indexOf(id);
-        if (idx >= 0) {
-          state.selected.splice(idx, 1);
-          state.paketIds = [];
-          haptic("select");
-        } else {
-          if (state.selected.length >= MAX_SEL) {
-            if (tg && tg.showAlert) tg.showAlert("Maksimum " + MAX_SEL + " məhsul seçə bilərsiniz.");
-            return;
-          }
-          state.selected.push(id);
-          if (state.selected.length !== 1) state.paketIds = [];
-          haptic("select");
-        }
-        renderAll();
-      }
-
-      function togglePackage(pid) {
-        const idx = state.paketIds.indexOf(pid);
-        if (idx >= 0) {
-          state.paketIds.splice(idx, 1);
-        } else {
-          if (state.paketIds.length >= MAX_PKG) return;
-          state.paketIds.push(pid);
-        }
+      function goToStep(step) {
+        if (step > 1 && !state.selected.length) return;
+        state.step = Math.max(1, Math.min(3, step));
+        window.scrollTo({ top: 0, behavior: "instant" });
         haptic("select");
-        renderPackages();
-        updateActionButtons();
+        renderStepChrome();
+        if (state.step === 2) renderPackages();
+        if (state.step === 3) renderSummary();
       }
 
-      function renderPackages() {
-        if (state.selected.length !== 1) {
-          elPkgDrawer.classList.remove("show", "open");
-          return;
-        }
-        const item = state.byId.get(state.selected[0]);
-        if (!item || !item.paks || !item.paks.length) {
-          elPkgDrawer.classList.remove("show", "open");
-          return;
-        }
-        elPkgDrawer.classList.add("show");
-        elPkgHeadText.textContent = state.paketIds.length
-          ? "📋 Seçilmiş paketlər: " + state.paketIds.length + " / " + MAX_PKG
-          : "📋 " + item.ad + " — paket seç (Avto: ən populyar)";
+      function renderStepChrome() {
+        [1, 2, 3].forEach((n) => elViews[n].classList.toggle("active", state.step === n));
+        elStepBadge.textContent = "Addım " + state.step + " / 3";
+        elBackBtn.classList.toggle("show", state.step > 1 && !isTg);
 
-        elPkgList.innerHTML = "";
-        item.paks.forEach((p) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "pkg-chip" + (state.paketIds.includes(p.id) ? " active" : "");
-          btn.innerHTML = escapeHtml(p.ad) + "<span>" + escapeHtml(p.q) + "</span>";
-          btn.onclick = () => togglePackage(p.id);
-          elPkgList.appendChild(btn);
+        document.querySelectorAll(".step-pill").forEach((el) => {
+          const n = Number(el.dataset.go);
+          el.classList.toggle("active", n === state.step);
+          el.classList.toggle("done", n < state.step);
         });
-      }
 
-      function escapeHtml(s) {
-        return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        if (isTg && tg && tg.BackButton) {
+          if (state.step > 1) tg.BackButton.show();
+          else tg.BackButton.hide();
+        }
+        updateMainAction();
       }
 
       function renderGrid() {
         const list = getFiltered();
-        elCount.textContent = list.length + " məhsul göstərilir";
+        elSelTabNum.textContent = String(state.selected.length);
         if (!list.length) {
           elGrid.innerHTML = '<div class="empty">Uyğun məhsul tapılmadı.</div>';
           return;
         }
         const frag = document.createDocumentFragment();
         list.forEach((item) => {
-          const selIdx = state.selected.indexOf(item.id);
-          const isSel = selIdx >= 0;
+          const idx = state.selected.indexOf(item.id);
+          const isSel = idx >= 0;
           const card = document.createElement("article");
           card.className = "card" + (isSel ? " selected" : "");
+          const thumbHtml = item.kapak
+            ? '<img class="thumb" loading="lazy" src="' + esc(item.kapak) + '" alt="' + esc(item.ad) + '" />'
+            : '<div class="thumb-mono">' + esc(monogram(item.ad)) + "</div>";
           card.innerHTML =
-            '<div class="thumb-wrap">' +
-            (item.kapak ? '<img class="thumb" loading="lazy" src="' + escapeHtml(item.kapak) + '" alt="' + escapeHtml(item.ad) + '" />' : "") +
-            '<div class="thumb-fade"></div>' +
-            '<div class="sel-num">' + (isSel ? selIdx + 1 : "") + "</div>" +
-            (item.minTxt ? '<div class="price-pill">' + escapeHtml(item.minTxt) + "-dan</div>" : "") +
+            '<div class="thumb-wrap">' + thumbHtml +
+            '<div class="sel-num">' + (isSel ? idx + 1 : "") + "</div>" +
+            (item.minTxt ? '<div class="price-pill">' + esc(item.minTxt) + "-dan</div>" : "") +
             "</div>" +
-            '<div class="card-body">' +
-            '<div class="card-title">' + escapeHtml(item.ad) + "</div>" +
-            '<div class="card-sub">' + (item.paks ? item.paks.length + " paket" : "") + "</div>" +
-            "</div>";
-          card.onclick = () => toggleProduct(item.id);
+            '<div class="card-body"><div class="card-title">' + esc(item.ad) + '</div><div class="card-sub">' + (item.paks ? item.paks.length + " paket" : "") + "</div></div>";
+          card.onclick = () => {
+            const pos = state.selected.indexOf(item.id);
+            if (pos >= 0) {
+              state.selected.splice(pos, 1);
+              state.paketIds = [];
+            } else {
+              if (state.selected.length >= MAX_SEL) {
+                if (tg && tg.showAlert) tg.showAlert("Maksimum " + MAX_SEL + " məhsul seçə bilərsiniz.");
+                return;
+              }
+              state.selected.push(item.id);
+              if (state.selected.length !== 1) state.paketIds = [];
+            }
+            haptic("select");
+            renderGrid();
+            updateMainAction();
+          };
           frag.appendChild(card);
         });
         elGrid.innerHTML = "";
         elGrid.appendChild(frag);
       }
 
-      function renderSelectedBar() {
-        const n = state.selected.length;
-        elSelBadge.textContent = n + " / " + MAX_SEL;
-        elSelTabNum.textContent = String(n);
-        elClearBtn.classList.toggle("show", n > 0);
-
-        if (!n) {
-          elSelStrip.innerHTML = '<span class="sel-hint">1 və ya bir neçə məhsul seçin (maks. 8)</span>';
+      function renderPackages() {
+        if (state.selected.length !== 1) {
+          elPkgBox.classList.remove("show", "open");
           return;
         }
-        elSelStrip.innerHTML = "";
-        state.selected.forEach((id) => {
-          const item = state.byId.get(id);
-          if (!item) return;
-          const tag = document.createElement("button");
-          tag.type = "button";
-          tag.className = "sel-tag";
-          tag.textContent = item.ad.slice(0, 18) + " ✕";
-          tag.onclick = () => toggleProduct(id);
-          elSelStrip.appendChild(tag);
+        const item = state.byId.get(state.selected[0]);
+        if (!item || !item.paks || !item.paks.length) {
+          elPkgBox.classList.remove("show", "open");
+          return;
+        }
+        elPkgBox.classList.add("show");
+        elPkgHeadText.textContent = state.paketIds.length
+          ? "📋 Seçilən paketlər: " + state.paketIds.length + " / " + MAX_PKG
+          : "📋 " + item.ad + " — paket seç (hazırda: Avto)";
+        elPkgChips.innerHTML = "";
+        item.paks.forEach((p) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "pkg-chip" + (state.paketIds.includes(p.id) ? " active" : "");
+          b.innerHTML = esc(p.ad) + "<span>" + esc(p.q) + "</span>";
+          b.onclick = () => {
+            const i = state.paketIds.indexOf(p.id);
+            if (i >= 0) state.paketIds.splice(i, 1);
+            else if (state.paketIds.length < MAX_PKG) state.paketIds.push(p.id);
+            haptic("select");
+            renderPackages();
+          };
+          elPkgChips.appendChild(b);
         });
       }
 
-      function buildActionText() {
-        const n = state.selected.length;
-        if (!n) return "MƏHSUL SEÇİN";
-        const fmtLabel = state.format === "reel" ? "🎬 REEL HAZIRLA" : state.format === "poster" ? "🖼 POSTER HAZIRLA" : "📚 CAROUSEL HAZIRLA";
-        if (n === 1) {
-          const item = state.byId.get(state.selected[0]);
-          const qisa = (item ? item.ad : "1 MƏHSUL").slice(0, 16).toUpperCase();
-          return fmtLabel + " · " + qisa;
-        }
-        return fmtLabel + " · " + n + " MƏHSUL";
+      function renderSummary() {
+        elSumFmt.textContent = FMT_NAME[state.format] || state.format;
+        elSumTpl.textContent = TPL_NAME[state.sablon] || state.sablon;
+        elSumCount.textContent = state.selected.length + " məhsul";
+        elMusicSection.style.display = state.format === "reel" ? "block" : "none";
+        elSumChips.innerHTML = "";
+        state.selected.forEach((id) => {
+          const it = state.byId.get(id);
+          if (!it) return;
+          const sp = document.createElement("span");
+          sp.className = "sum-chip";
+          sp.textContent = it.ad;
+          elSumChips.appendChild(sp);
+        });
       }
 
-      function updateActionButtons() {
+      function updateMainAction() {
         const n = state.selected.length;
-        const label = buildActionText();
-        elFallbackGo.disabled = n === 0;
-        elFallbackGo.textContent = label;
-        elMusicRow.classList.toggle("hidden", state.format !== "reel");
+        elBotClear.classList.toggle("show", n > 0 && state.step === 1);
+        elPrimaryBtn.classList.toggle("gold", state.step === 3);
+
+        let label = "Davam et →";
+        if (state.step === 1) {
+          elBotMain.textContent = n ? n + " məhsul seçilib" : "Məhsul seçin";
+          label = n ? "Davam et (" + n + ") →" : "Məhsul seçin";
+        } else if (state.step === 2) {
+          elBotMain.textContent = TPL_NAME[state.sablon] || "";
+          label = "Təsdiqə keç →";
+        } else {
+          elBotMain.textContent = "0 AI token · Canlı qiymət";
+          label = state.format === "reel" ? "🚀 REEL HAZIRLA" : state.format === "poster" ? "🚀 POSTER HAZIRLA" : "🚀 CAROUSEL HAZIRLA";
+        }
+
+        elPrimaryBtn.disabled = n === 0;
+        elPrimaryBtn.textContent = label;
 
         if (isTg && tg && tg.MainButton) {
           if (n > 0) {
-            tg.MainButton.setParams({ text: label, color: "#F3D27A", text_color: "#0B0A0D", is_active: true, is_visible: true });
+            const isFinal = state.step === 3;
+            tg.MainButton.setParams({
+              text: label,
+              color: isFinal ? "#F3D27A" : "#F5F5F7",
+              text_color: "#07080C",
+              is_active: true,
+              is_visible: true,
+            });
             tg.MainButton.show();
           } else {
             tg.MainButton.hide();
@@ -938,95 +1120,102 @@
         }
       }
 
-      function submitOrder() {
+      function handlePrimary() {
         if (!state.selected.length) return;
+        if (state.step < 3) {
+          goToStep(state.step + 1);
+          return;
+        }
         haptic("impact");
         const payload = {
           oyun_ids: state.selected,
           paket_ids: state.selected.length === 1 ? state.paketIds : [],
-          sablon: state.sablon,
           format: state.format,
+          sablon: state.sablon,
           musiqi: state.musiqi,
           promo_qeyd: (elPromo.value || "").trim().slice(0, 55),
         };
         const json = JSON.stringify(payload);
-        if (tg && typeof tg.sendData === "function" && isTg) {
+        if (isTg && tg && typeof tg.sendData === "function") {
           tg.sendData(json);
         } else {
-          alert("Preview payload (Telegram içində bota birbaşa gedir):\n\n" + json);
+          alert("Preview sifariş:\n\n" + json);
         }
       }
 
       function renderAll() {
         renderGrid();
-        renderSelectedBar();
-        renderPackages();
-        updateActionButtons();
+        renderStepChrome();
       }
 
-      // Events
-      document.getElementById("catBar").addEventListener("click", (e) => {
-        const btn = e.target.closest(".cat-btn");
-        if (!btn) return;
-        state.cat = btn.dataset.cat;
-        document.querySelectorAll(".cat-btn").forEach((b) => b.classList.toggle("active", b === btn));
-        haptic("select");
-        renderGrid();
-      });
+      // Listeners
+      elBackBtn.onclick = () => goToStep(state.step - 1);
+      if (tg && tg.BackButton) tg.BackButton.onClick(() => goToStep(state.step - 1));
+      elPrimaryBtn.onclick = handlePrimary;
+      if (tg && tg.MainButton) tg.MainButton.onClick(handlePrimary);
 
-      elSearch.addEventListener("input", () => {
-        state.query = elSearch.value;
-        elSearchClear.classList.toggle("show", Boolean(state.query));
-        renderGrid();
-      });
-
-      elSearchClear.addEventListener("click", () => {
-        elSearch.value = "";
-        state.query = "";
-        elSearchClear.classList.remove("show");
-        renderGrid();
-      });
-
-      elClearBtn.addEventListener("click", () => {
+      elBotClear.onclick = () => {
         state.selected = [];
         state.paketIds = [];
         haptic("select");
         renderAll();
+      };
+
+      document.querySelectorAll(".step-pill").forEach((el) => {
+        el.onclick = () => {
+          const n = Number(el.dataset.go);
+          if (n <= state.step || state.selected.length > 0) goToStep(n);
+        };
       });
 
-      elPkgHead.addEventListener("click", () => {
-        elPkgDrawer.classList.toggle("open");
-      });
+      document.getElementById("catBar").onclick = (e) => {
+        const b = e.target.closest(".cat-btn");
+        if (!b) return;
+        state.cat = b.dataset.cat;
+        document.querySelectorAll(".cat-btn").forEach((x) => x.classList.toggle("active", x === b));
+        haptic("select");
+        renderGrid();
+      };
 
-      document.querySelectorAll(".t-chip").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.sablon = btn.dataset.tpl;
-          document.querySelectorAll(".t-chip").forEach((b) => b.classList.toggle("active", b === btn));
+      elSearch.oninput = () => {
+        state.query = elSearch.value;
+        elSearchClear.classList.toggle("show", Boolean(state.query));
+        renderGrid();
+      };
+      elSearchClear.onclick = () => {
+        elSearch.value = "";
+        state.query = "";
+        elSearchClear.classList.remove("show");
+        renderGrid();
+      };
+
+      document.querySelectorAll(".fmt-card").forEach((b) => {
+        b.onclick = () => {
+          state.format = b.dataset.fmt;
+          document.querySelectorAll(".fmt-card").forEach((x) => x.classList.toggle("active", x === b));
           haptic("select");
-        });
+          updateMainAction();
+        };
       });
 
-      document.querySelectorAll(".fmt-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.format = btn.dataset.fmt;
-          document.querySelectorAll(".fmt-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".tpl-card").forEach((b) => {
+        b.onclick = () => {
+          state.sablon = b.dataset.tpl;
+          document.querySelectorAll(".tpl-card").forEach((x) => x.classList.toggle("active", x === b));
           haptic("select");
-          updateActionButtons();
-        });
+          updateMainAction();
+        };
       });
 
-      document.querySelectorAll(".m-chip").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.musiqi = btn.dataset.m;
-          document.querySelectorAll(".m-chip").forEach((b) => b.classList.toggle("active", b === btn));
+      elPkgHead.onclick = () => elPkgBox.classList.toggle("open");
+
+      document.querySelectorAll(".m-btn").forEach((b) => {
+        b.onclick = () => {
+          state.musiqi = b.dataset.m;
+          document.querySelectorAll(".m-btn").forEach((x) => x.classList.toggle("active", x === b));
           haptic("select");
-        });
+        };
       });
-
-      elFallbackGo.addEventListener("click", submitOrder);
-      if (tg && tg.MainButton) {
-        tg.MainButton.onClick(submitOrder);
-      }
 
       loadCatalog();
     })();
